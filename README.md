@@ -50,25 +50,35 @@ o broker guarda as notificações e as entrega quando ele abrir de novo.
    mvn package
    ```
 
-3. **Inicie o servidor do MOM** (servidor de nomes RMI + objeto remoto):
+3. **Inicie o servidor de nomes do RMI** (em outro terminal, na pasta do projeto):
+
+   ```
+   rmiregistry -J-cp -Jtarget/chat-spy-monitor.jar
+   ```
+
+   O `-J-cp` indica o jar para o `rmiregistry` conhecer a interface remota `NotificadorItf`.
+   Este passo é opcional: se nenhum `rmiregistry` estiver rodando na porta 1099, o Registrador
+   cria o servidor de nomes dentro do próprio processo.
+
+4. **Inicie o servidor do MOM** (cria o objeto remoto e o registra no servidor de nomes):
 
    ```
    java -cp target/chat-spy-monitor.jar chat.Registrador
    ```
 
-4. **Abra o Mediador**:
+5. **Abra o Mediador**:
 
    ```
    java -cp target/chat-spy-monitor.jar chat.Mediador
    ```
 
-5. **Abra o Espião** e informe as palavras suspeitas separadas por vírgula:
+6. **Abra o Espião** e informe as palavras suspeitas separadas por vírgula:
 
    ```
    java -cp target/chat-spy-monitor.jar chat.Espiao
    ```
 
-6. **Abra um Usuário por janela** (quantos quiser):
+7. **Abra um Usuário por janela** (quantos quiser):
 
    ```
    java -jar target/chat-spy-monitor.jar
