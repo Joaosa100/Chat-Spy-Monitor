@@ -1,6 +1,7 @@
 package chat;
 
 import java.rmi.Naming;
+import java.rmi.RemoteException;
 import java.rmi.registry.LocateRegistry;
 
 /*
@@ -18,11 +19,11 @@ public class Registrador {
 			 */
 			ServidorMOM obj = new ServidorMOM();
 
+			prepararServidorDeNomes();
+
 			/*
-			 * Colocando no ar o servidor de nomes (o mesmo serviço do rmiregistry)
-			 * e associando o nome ao objeto
+			 * Associando o nome ao objeto no servidor de nomes
 			 */
-			LocateRegistry.createRegistry(Config.PORTA_RMI);
 			Naming.rebind("//localhost:" + Config.PORTA_RMI + "/" + Config.NOME_RMI, obj);
 
 			System.out.println("Servidor Registrado como " + Config.NOME_RMI
@@ -32,7 +33,27 @@ public class Registrador {
 
 		} catch (Exception e) {
 			System.out.println("Erro ao registrar o servidor: " + e);
+
+			/* O rmiregistry precisa conhecer a interface remota para guardar a referência */
+			if (String.valueOf(e.getMessage()).contains("ClassNotFoundException")) {
+				System.out.println("Inicie o rmiregistry com o jar do projeto no classpath:");
+				System.out.println("  rmiregistry -J-cp -Jtarget\\chat-spy-monitor.jar");
+			}
 			System.exit(1);
+		}
+	}
+
+	/*
+	 * Usa o rmiregistry que já estiver no ar nesta porta.
+	 * Se não houver nenhum, coloca o servidor de nomes no ar dentro deste processo.
+	 */
+	private static void prepararServidorDeNomes() throws RemoteException {
+		try {
+			LocateRegistry.getRegistry(Config.PORTA_RMI).list();
+			System.out.println("Usando o rmiregistry em execução na porta " + Config.PORTA_RMI);
+		} catch (RemoteException e) {
+			LocateRegistry.createRegistry(Config.PORTA_RMI);
+			System.out.println("Servidor de nomes criado na porta " + Config.PORTA_RMI);
 		}
 	}
 }
